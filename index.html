@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Check...</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Syne:wght@400;700;800&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #FF007F, #7000FF, #00E5FF, #FF007F);
+            background-size: 400% 400%;
+            animation: gradientBG 8s ease infinite;
+            font-family: 'Syne', sans-serif;
+            color: #fff;
+            overflow: hidden;
+            text-align: center;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" style="font-size: 24px"><text y="24">🎈</text></svg>'), auto;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.4;
+            animation: floatUp linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg) scale(0.8); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-20vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh; 
+            overflow-y: auto; 
+            position: relative;
+            z-index: 10;
+        }
+        
+        .container::-webkit-scrollbar { width: 8px; }
+        .container::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); border-radius: 10px; }
+
+        .step {
+            display: none;
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .step.active { display: block; }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        h1, h2 {
+            font-family: 'Abril Fatface', cursive;
+            letter-spacing: 2px;
+            margin-bottom: 1.2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        button {
+            background: #fff;
+            color: #7000FF;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            background: #00E5FF;
+            color: #fff;
+        }
+
+        button:active { transform: translateY(0px) scale(0.95); }
+
+        input[type="text"], input[type="number"] {
+            padding: 10px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            border: 2px solid #fff;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            margin: 10px 0;
+            text-align: center;
+            width: 80%;
+            font-family: 'Syne', sans-serif;
+            outline: none;
+        }
+
+        input::placeholder { color: rgba(255,255,255,0.7); }
+
+        /* Custom Slider */
+        input[type="range"] {
+            width: 90%;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+
+        /* Captcha Styles */
+        .captcha-box {
+            text-align: left;
+            display: inline-block;
+            background: rgba(0,0,0,0.2);
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+        .captcha-box label {
+            display: block;
+            margin: 10px 0;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        .captcha-box input {
+            transform: scale(1.5);
+            margin-right: 15px;
+        }
+
+        /* Button Grid for Puzzle */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .button-grid button {
+            font-size: 0.9rem;
+            padding: 10px 5px;
+            margin: 0;
+        }
+
+        /* Reveal Section Styling */
+        #reveal { display: none; }
+
+        .photo-container img {
+            width: 150px; 
+            height: 150px; 
+            object-fit: cover;
+            border-radius: 50%;
+            border: 6px solid #00E5FF;
+            box-shadow: 0 0 30px #00E5FF, 0 0 60px #FF007F;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        .message {
+            font-size: 1.1rem; 
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+            font-weight: 700;
+        }
+        
+        .message p { margin-top: 0; margin-bottom: 1rem; }
+
+        .countdown-badge {
+            background: #FF007F;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.8rem;
+            font-family: 'Abril Fatface', cursive;
+            display: inline-block;
+            box-shadow: 0 0 30px rgba(255,0,127,0.8);
+            animation: heartbeat 1s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            20% { transform: scale(1.1); }
+            40% { transform: scale(1); }
+            60% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            z-index: 1000;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="main-container">
+        
+        <div id="step1" class="step active">
+            <h2>Ego Check 👑</h2>
+            <p>Before we begin, answer this truthfully:<br><strong>Who is always right?</strong></p>
+            <button onclick="wrongAnswer('Bold of you to assume that. Try again.')">Me (Anish)</button>
+            <button onclick="nextStep(1)">Jaspreet</button>
+            <button onclick="wrongAnswer('Google is smart, but not that smart. Try again.')">Google</button>
+        </div>
+
+        <div id="step2" class="step">
+            <h2>Aging Simulator 👴</h2>
+            <p>Slide all the way to the right to age up.</p>
+            <input type="range" id="ageSlider" min="0" max="100" value="0" oninput="checkSlider()">
+            <p id="sliderText">Age: 0%</p>
+        </div>
+
+        <div id="step3" class="step">
+            <h2>Security CAPTCHA 🤖</h2>
+            <p>Verify you are human by selecting all the true signs of getting older.</p>
+            <div class="captcha-box">
+                <label><input type="checkbox" id="cap1"> Making a noise when sitting down</label>
+                <label><input type="checkbox" id="cap2"> Becoming a Forbes 30 under 30 billionaire</label>
+                <label><input type="checkbox" id="cap3"> Unexplained back pain</label>
+            </div><br>
+            <button onclick="checkCaptcha()">Verify</button>
+        </div>
+
+        <div id="step4" class="step">
+            <h2>Cognitive Check 🧠</h2>
+            <p>Let's see if your brain is slowing down.<br>Type the phrase exactly backwards:<br><br><strong>"I am aging"</strong></p>
+            <input type="text" id="reverseInput" placeholder="Type here...">
+            <button onclick="checkReverse()">Submit</button>
+        </div>
+
+        <div id="step5" class="step">
+            <h2>Vision Test 👓</h2>
+            <p>Your eyesight might be going. Squint hard. What does the tiny text below say?</p>
+            <p style="font-size: 5px; margin: 30px 0; letter-spacing: 1px; color: rgba(255,255,255,0.6);">jaspreet is the best</p>
+            <input type="text" id="visionInput" placeholder="Type what you see...">
+            <button onclick="checkVision()">Check</button>
+        </div>
+
+        <div id="step6" class="step">
+            <h2>Reflex Check 🏃</h2>
+            <p>Catch the button below to prove your reflexes aren't completely dead yet.</p>
+            <div style="height: 150px; position: relative; width: 100%;" id="catchArea">
+                <button id="catchBtn" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);" onmouseover="dodgeBtn()" onclick="caughtBtn()">Click Me</button>
+            </div>
+        </div>
+
+        <div id="step7" class="step">
+            <h2>Crack the Safe 🔐</h2>
+            <p>Enter the 3-digit PIN.<br><br>
+            <strong>Hint 1:</strong> Days left until your birthday.<br>
+            <strong>Hint 2:</strong> Times you've won an argument vs Jaspreet.<br>
+            <strong>Hint 3:</strong> Number of wheels on a normal bicycle.</p>
+            <input type="number" id="safeInput" placeholder="3 digits">
+            <button onclick="checkSafe()">Unlock</button>
+        </div>
+
+        <div id="step8" class="step">
+            <h2>Needle in a Haystack 🪡</h2>
+            <p>Find the REAL button to continue.</p>
+            <div class="button-grid" id="swarmGrid">
+                </div>
+        </div>
+
+        <div id="step9" class="step">
+            <h2>Emoji Logic 🤔</h2>
+            <p>Decode the following truth:<br><br>👶 + ⏳ + 🎂 = ?</p>
+            <button onclick="wrongAnswer('Nope! You are not a toddler anymore.')">Baby Time</button>
+            <button onclick="nextStep(9)">A Giant Man-Child</button>
+            <button onclick="wrongAnswer('Too boring. Try again.')">Just growing up</button>
+        </div>
+
+        <div id="step10" class="step">
+            <h2>Uploading Chaos... 👾</h2>
+            <p>Preparing birthday embarrassment protocol.</p>
+            <div style="width: 100%; background: rgba(255,255,255,0.2); height: 25px; border-radius: 15px; margin: 20px 0; overflow: hidden; border: 2px solid #fff;">
+                <div id="loadingBar" style="width: 0%; height: 100%; background: #00E5FF; border-radius: 12px; transition: width 3.5s cubic-bezier(0.1, 0.7, 1.0, 0.1);"></div>
+            </div>
+            <button id="loadBtn" style="display:none;" onclick="nextStep(10)">Stop the hack!</button>
+        </div>
+
+        <div id="step11" class="step">
+            <h2>Almost there... Fill in the blanks:</h2>
+            <p>C U T I E _ _ _ O O T I E</p>
+            <input type="text" id="wordInput" placeholder="3 letters..." maxlength="3">
+            <button onclick="checkWord()">Unlock</button>
+        </div>
+
+        <div id="step12" class="step">
+            <h2>Final Security Check 🚨</h2>
+            <p>Are you ready for the chaos?</p>
+            <button style="font-size: 1.5rem; padding: 15px 40px;" onclick="revealSurprise()">BRING IT ON!</button>
+        </div>
+
+    </div>
+
+    <div class="container" id="reveal">
+        <div class="photo-container">
+            <img src="20250914_163745.jpg" alt="Anish">
+        </div>
+        
+        <div class="message">
+            <p>Hello, knock knock… can you hear me?<br>
+            You might have heard your mumma saying this when you were in her tummy.</p>
+            
+            <p>Well guess what? You're about to be born AGAIN in just 7 days!<br>
+            Another trip around the sun, another year of adulting,<br>
+            another excuse to eat cake and act like a kid.</p>
+            
+            <p>All your loved ones are waiting - to celebrate YOU.<br>
+            Get ready for the chaos, cutiepatootie! 🎉</p>
+        </div>
+
+        <div class="countdown-badge">
+            7 DAYS TO GO!
+        </div>
+    </div>
+
+    <script>
+        // Generate Background Emojis
+        const emojis = ['🎈', '🎁', '✨', '🎂', '🎉', '🎊'];
+        for(let i = 0; i < 20; i++) {
+            let el = document.createElement('div');
+            el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            el.classList.add('floating-emoji');
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.animationDuration = (Math.random() * 10 + 5) + 's';
+            el.style.animationDelay = Math.random() * 5 + 's';
+            document.body.appendChild(el);
+        }
+
+        function wrongAnswer(msg) { alert(msg); }
+
+        function nextStep(current) {
+            document.getElementById(`step${current}`).classList.remove('active');
+            
+            // Generate Buttons for Swarm (Step 8)
+            if(current === 7) {
+                const grid = document.getElementById('swarmGrid');
+                grid.innerHTML = '';
+                let realIndex = Math.floor(Math.random() * 12);
+                for(let i=0; i<12; i++) {
+                    let btn = document.createElement('button');
+                    if(i === realIndex) {
+                        btn.innerText = "Click Me";
+                        btn.onclick = () => nextStep(8);
+                    } else {
+                        btn.innerText = "Fake";
+                        btn.onclick = () => wrongAnswer('Oops, decoy button. Keep looking!');
+                    }
+                    grid.appendChild(btn);
+                }
+            }
+
+            // Trigger loading bar for Virus (Step 10)
+            if(current === 9) { 
+                setTimeout(() => {
+                    document.getElementById('loadingBar').style.width = '100%';
+                    setTimeout(() => {
+                        document.getElementById('loadBtn').style.display = 'inline-block';
+                        document.getElementById('loadBtn').style.animation = 'bounceIn 0.5s';
+                    }, 3500);
+                }, 200);
+            }
+
+            document.getElementById(`step${current + 1}`).classList.add('active');
+        }
+
+        // Game 1: Slider
+        function checkSlider() {
+            let val = document.getElementById('ageSlider').value;
+            document.getElementById('sliderText').innerText = `Age: ${val}%`;
+            if(val == 100) {
+                setTimeout(() => nextStep(2), 300);
+            }
+        }
+
+        // Game 2: CAPTCHA
+        function checkCaptcha() {
+            let c1 = document.getElementById('cap1').checked;
+            let c2 = document.getElementById('cap2').checked;
+            let c3 = document.getElementById('cap3').checked;
+            
+            if(c1 && !c2 && c3) {
+                nextStep(3);
+            } else if (c2) {
+                alert("A billionaire? Be realistic. Uncheck that.");
+            } else {
+                alert("You missed some obvious signs of aging. Try again!");
+            }
+        }
+
+        // Game 3: Reverse Typing
+        function checkReverse() {
+            let val = document.getElementById('reverseInput').value.toLowerCase().trim();
+            if(val === "gniga ma i") {
+                nextStep(4);
+            } else {
+                alert("Nope! Hint: gniga ma i");
+            }
+        }
+
+        // Game 4: Vision Test
+        function checkVision() {
+            let val = document.getElementById('visionInput').value.toLowerCase().trim();
+            if(val === "jaspreet is the best") {
+                nextStep(5);
+            } else {
+                alert("Squint harder! You got it wrong.");
+            }
+        }
+
+        // Game 5: Dodging Button
+        let dodgeCount = 0;
+        function dodgeBtn() {
+            if(dodgeCount < 4) {
+                const btn = document.getElementById('catchBtn');
+                const x = Math.random() * 200 - 100;
+                const y = Math.random() * 100 - 50;
+                btn.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+                dodgeCount++;
+            }
+        }
+        function caughtBtn() {
+            if(dodgeCount >= 4) {
+                nextStep(6);
+            } else {
+                alert("You got lucky! Wait till it stops moving.");
+            }
+        }
+
+        // Game 6: Crack the Safe
+        function checkSafe() {
+            let val = document.getElementById('safeInput').value;
+            if(val === "702") {
+                nextStep(7);
+            } else {
+                alert("Wrong PIN! Think carefully about Hint #2.");
+            }
+        }
+
+        // Word logic
+        function checkWord() {
+            const val = document.getElementById('wordInput').value.toLowerCase();
+            if(val === 'pat') {
+                nextStep(11);
+            } else {
+                alert("Nope! Hint: It rhymes with tootie.");
+            }
+        }
+
+        // Reveal
+        function revealSurprise() {
+            document.getElementById('main-container').style.display = 'none';
+            document.getElementById('reveal').style.display = 'block';
+            document.getElementById('reveal').style.animation = 'bounceIn 1s';
+            document.title = "7 Days to Go!";
+            fireConfetti();
+            setInterval(fireConfetti, 3000);
+        }
+
+        function fireConfetti() {
+            const colors = ['#FF007F', '#00E5FF', '#7000FF', '#FFFF00', '#00FF00'];
+            for(let i = 0; i < 150; i++) {
+                let confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = -20 + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                
+                document.body.appendChild(confetti);
+
+                let duration = Math.random() * 3 + 2;
+                confetti.animate([
+                    { transform: `translate3d(0,0,0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translate3d(${Math.random()*300 - 150}px, 100vh, 0) rotate(${Math.random()*720}deg)`, opacity: 0 }
+                ], {
+                    duration: duration * 1000,
+                    easing: 'cubic-bezier(.37,0,.63,1)',
+                    fill: 'forwards'
+                });
+
+                setTimeout(() => confetti.remove(), duration * 1000);
+            }
+        }
+    </script>
+</body>
+</html>
